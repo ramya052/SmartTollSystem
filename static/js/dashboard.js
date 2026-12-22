@@ -1,1 +1,0 @@
-document.addEventListener("DOMContentLoaded",()=>{const clock=document.querySelector("[data-live-clock]");if(clock){const tick=()=>clock.textContent=new Date().toLocaleTimeString();tick();setInterval(tick,1000);}});

@@ -1,0 +1,261 @@
+
+{% extends "base.html" %}
+{% set page_title="Vehicles" %}
+{% set active="vehicles" %}
+
+{% block content %}
+
+<section class="page-intro">
+    <span class="tile-icon">🚗</span>
+    <div>
+        <h2>Vehicle Management</h2>
+        <p>Register vehicles, choose vehicle models and link them to owners.</p>
+    </div>
+</section>
+
+<section class="vehicle-hero">
+    <div>
+        <span class="vehicle-tag">SMART TOLL MANAGEMENT</span>
+        <h2>Manage Your Vehicles</h2>
+        <p>Select a vehicle category and model to register your vehicle.</p>
+    </div>
+    <div class="vehicle-hero-icon">🚘</div>
+</section>
+
+<section class="content-card vehicle-register">
+
+    <h2>Register New Vehicle</h2>
+    <p class="vehicle-subtitle">Enter the vehicle details below.</p>
+
+    <form method="post" class="form-grid" id="vehicleForm">
+
+        <label>
+            Vehicle Owner
+            <select name="owner_id" required>
+                <option value="">Select owner</option>
+                {% for o in owners %}
+                <option value="{{ o.owner_id }}">
+                    {{ o.full_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>
+            Vehicle Registration Number
+            <input
+                name="vehicle_number"
+                required
+                placeholder="Example: KA01AB1234"
+                style="text-transform:uppercase;"
+            >
+        </label>
+
+        <div class="vehicle-category-section">
+            <h3>Select Vehicle Category</h3>
+
+            <div class="vehicle-category-grid">
+
+                <button type="button" class="vehicle-option active"
+                    data-type="Car">
+                    <span class="vehicle-emoji">🚗</span>
+                    <strong>Car</strong>
+                    <small>Passenger vehicles</small>
+                </button>
+
+                <button type="button" class="vehicle-option"
+                    data-type="Bike">
+                    <span class="vehicle-emoji">🏍️</span>
+                    <strong>Bike</strong>
+                    <small>Two-wheelers</small>
+                </button>
+
+                <button type="button" class="vehicle-option"
+                    data-type="Bus">
+                    <span class="vehicle-emoji">🚌</span>
+                    <strong>Bus</strong>
+                    <small>Passenger buses</small>
+                </button>
+
+                <button type="button" class="vehicle-option"
+                    data-type="Truck">
+                    <span class="vehicle-emoji">🚛</span>
+                    <strong>Truck</strong>
+                    <small>Heavy vehicles</small>
+                </button>
+
+                <button type="button" class="vehicle-option"
+                    data-type="Van">
+                    <span class="vehicle-emoji">🚐</span>
+                    <strong>Van</strong>
+                    <small>Utility vehicles</small>
+                </button>
+
+            </div>
+        </div>
+
+        <label>
+            Vehicle Type
+            <select name="vehicle_type" id="vehicleType" required>
+                <option value="Car" selected>Car</option>
+                <option value="Bike">Bike</option>
+                <option value="Bus">Bus</option>
+                <option value="Truck">Truck</option>
+                <option value="Van">Van</option>
+            </select>
+        </label>
+
+        <label>
+            Select Vehicle Model
+            <select name="model" id="vehicleModel" required>
+                <option value="">Select a model</option>
+            </select>
+        </label>
+
+        <div class="form-actions">
+            <button type="submit" class="button">
+                Register Vehicle
+            </button>
+        </div>
+
+    </form>
+</section>
+
+<section class="content-card">
+    <h2>Registered Vehicles</h2>
+    <p class="vehicle-subtitle">
+        View all vehicles registered in the system.
+    </p>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Number</th>
+                    <th>Type</th>
+                    <th>Model</th>
+                    <th>Owner</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for v in vehicles %}
+                <tr>
+                    <td>{{ v.vehicle_id }}</td>
+                    <td>{{ v.vehicle_number }}</td>
+                    <td>{{ v.vehicle_type }}</td>
+                    <td>{{ v.model or '—' }}</td>
+                    <td>{{ v.full_name }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty">
+                        No vehicles registered.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const categories = {
+        Car: [
+            "Maruti Swift",
+            "Maruti Baleno",
+            "Hyundai Creta",
+            "Hyundai i20",
+            "Tata Nexon",
+            "Tata Punch",
+            "Honda City",
+            "Toyota Innova",
+            "Other"
+        ],
+
+        Bike: [
+            "Hero Splendor",
+            "Honda Activa",
+            "Royal Enfield Classic 350",
+            "Bajaj Pulsar",
+            "TVS Apache",
+            "Yamaha R15",
+            "Other"
+        ],
+
+        Bus: [
+            "Volvo Bus",
+            "Tata Starbus",
+            "Ashok Leyland Bus",
+            "Mini Bus",
+            "Other"
+        ],
+
+        Truck: [
+            "Tata 407",
+            "Tata Signa",
+            "Ashok Leyland Truck",
+            "BharatBenz Truck",
+            "Other"
+        ],
+
+        Van: [
+            "Maruti Eeco",
+            "Force Traveller",
+            "Mahindra Supro",
+            "Other"
+        ]
+    };
+
+    const typeSelect = document.getElementById("vehicleType");
+    const modelSelect = document.getElementById("vehicleModel");
+    const categoryButtons = document.querySelectorAll(".vehicle-option");
+
+    function updateModels(type) {
+
+        modelSelect.innerHTML =
+            '<option value="">Select a model</option>';
+
+        categories[type].forEach(function (model) {
+
+            const option = document.createElement("option");
+            option.value = model;
+            option.textContent = model;
+
+            modelSelect.appendChild(option);
+        });
+
+        categoryButtons.forEach(function (button) {
+            button.classList.toggle(
+                "active",
+                button.dataset.type === type
+            );
+        });
+    }
+
+    categoryButtons.forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            const selectedType = this.dataset.type;
+
+            typeSelect.value = selectedType;
+            updateModels(selectedType);
+
+        });
+
+    });
+
+    typeSelect.addEventListener("change", function () {
+        updateModels(this.value);
+    });
+
+    updateModels(typeSelect.value);
+
+});
+</script>
+
+{% endblock %}
